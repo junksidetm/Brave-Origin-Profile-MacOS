@@ -336,10 +336,23 @@ uninstall_brave_origin() {
         CH_NAME="$(echo "$ch" | sed 's/-/ /g')"
         for app in "/Applications/$ch.app" "/Applications/$CH_NAME.app" "$HOME/Applications/$ch.app" "$HOME/Applications/$CH_NAME.app"; do
             if [ -d "$app" ]; then
+                /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u "$app" 2>/dev/null || true
                 rm -rf "$app"
+                if [ -d "$app" ]; then
+                    sudo rm -rf "$app" 2>/dev/null || true
+                fi
                 log_success "Removed application bundle: $app"
             fi
         done
+    done
+
+    # Catch any remaining variations of Brave Origin bundles in Applications folders
+    find /Applications "$HOME/Applications" -maxdepth 2 -name "*Brave*Origin*.app" 2>/dev/null | while read -r leftover_app; do
+        if [ -n "$leftover_app" ] && [ -d "$leftover_app" ]; then
+            /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u "$leftover_app" 2>/dev/null || true
+            rm -rf "$leftover_app" 2>/dev/null || true
+            log_success "Removed application bundle: $leftover_app"
+        fi
     done
 
     # 3. Remove Application Support & User Data
@@ -414,6 +427,9 @@ uninstall_brave_origin() {
     # 7. Clean temporary installer files
     rm -f /tmp/Brave-Origin*.dmg 2>/dev/null || true
     rm -rf /tmp/brave_mount.* 2>/dev/null || true
+
+    # 8. Refresh macOS Dock and LaunchServices
+    killall Dock 2>/dev/null || true
 
     log_success "Clean slate restored. All Brave Origin data and applications completely removed."
 }

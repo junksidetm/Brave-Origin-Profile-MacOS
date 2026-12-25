@@ -165,3 +165,12 @@
   - `plutil -lint False Rejection`: `plutil -lint` strictly expects Apple Property List (`.plist`) syntax when evaluated on extensionless files like Chromium's `Local State`, causing it to reject valid JSON object brackets (`{ ... }`). Replaced with existence and non-empty byte verification (`[ -s "$STATE_FILE" ]`) on the atomic JXA write output.
   - `Application Bundle Space Quoting`: In both `profile.sh` (`uninstall_brave_origin`) and `uninstall.sh`, unquoted `$APP_PATHS` variable expansion caused word splitting on spaces in `Brave Origin.app`, leaving `/Applications/Brave Origin.app` unremoved. Fixed by explicitly quoting array items in the `for` loop.
 - **Status**: 100% (Completed & Verified)
+
+
+## [2026-12-25 19:34:00 IST] - LaunchServices Unregistration, Leftover Bundle Sweep & Dock Refresh
+- **Action**: Committed macOS uninstaller refinements in `scripts/profile.sh` and `scripts/uninstall.sh` (SSH-signed as `mrdarksidetm`) and synced across all 4 platforms (`origin`, `backup`, `gitlab`, `codeberg`).
+- **Files Modified**:
+  - `scripts/profile.sh`: Added `lsregister -u`, `sudo rm -rf` fallback, `find` sweep for leftover `*Brave*Origin*.app` bundles, and `killall Dock` refresh.
+  - `scripts/uninstall.sh`: Applied matching LaunchServices unregistration, fallback removal, leftover bundle sweep, and Dock refresh.
+  - `Version.md`: Appended entry (strict append pattern).
+- **Status**: Committed & synced.
